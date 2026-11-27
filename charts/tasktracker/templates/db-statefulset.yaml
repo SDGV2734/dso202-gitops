@@ -19,6 +19,7 @@ spec:
         {{- include "task-tracker.selectorLabels" (dict "root" . "tier" "database") | nindent 8 }}
     spec:
       terminationGracePeriodSeconds: 30
+      serviceAccountName: {{ .Values.serviceAccountName }}
       containers:
         - name: database
           image: "{{ .Values.images.database.repository }}:{{ .Values.images.database.tag }}"

@@ -18,6 +18,7 @@ spec:
       labels:
         {{- include "task-tracker.selectorLabels" (dict "root" . "tier" "backend") | nindent 8 }}
     spec:
+      serviceAccountName: {{ .Values.serviceAccountName }}
       containers:
         - name: backend
           image: "{{ .Values.images.backend.repository }}:{{ .Values.images.backend.tag }}"

@@ -1,0 +1,35 @@
+# =====================================================================
+# File: platform/dev/rbac.yaml
+# Assignment: DSO202 Assignment 4
+# Descriptor: Unit IV 2.3 and 4.3.2 - namespace RBAC
+# Purpose: Provide a least-privilege service account for Task Tracker Pods
+# =====================================================================
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: tasktracker
+  namespace: dso202-dev
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: tasktracker-read-config
+  namespace: dso202-dev
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps", "secrets"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: tasktracker-read-config
+  namespace: dso202-dev
+subjects:
+  - kind: ServiceAccount
+    name: tasktracker
+    namespace: dso202-dev
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: tasktracker-read-config

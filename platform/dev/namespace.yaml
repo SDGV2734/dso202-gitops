@@ -1,0 +1,16 @@
+# =====================================================================
+# File: platform/dev/namespace.yaml
+# Assignment: DSO202 Assignment 4
+# Descriptor: Unit IV 4.3.2 - platform namespace
+# Purpose: Create the isolated development namespace
+# =====================================================================
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: dso202-dev
+  labels:
+    dso202/assignment: "04"
+    dso202/environment: dev
+    dso202/managed-by: argocd
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false

@@ -2,6 +2,7 @@ nameOverride: ""
 fullnameOverride: ""
 
 imagePullPolicy: IfNotPresent
+serviceAccountName: tasktracker
 
 images:
   database:
