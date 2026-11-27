@@ -1,0 +1,38 @@
+# =====================================================================
+# File: argocd/projects/dso202.yaml
+# Assignment: DSO202 Assignment 4
+# Descriptor: Unit IV 4.4.1 - workload AppProject restrictions
+# Purpose: Restrict Task Tracker Applications to approved Git, namespaces,
+# and resource kinds
+# =====================================================================
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: dso202
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-3"
+spec:
+  description: Task Tracker workloads for development and staging
+  sourceRepos:
+    - https://github.com/SDGV2734/dso202-gitops.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: dso202-dev
+    - server: https://kubernetes.default.svc
+      namespace: dso202-staging
+  clusterResourceWhitelist: []
+  # This list matches the current Helm chart output. Platform resources such
+  # as Namespace, ResourceQuota, LimitRange, Role, RoleBinding, and
+  # SealedSecret are intentionally excluded from the workload project.
+  namespaceResourceWhitelist:
+    - group: apps
+      kind: Deployment
+    - group: apps
+      kind: StatefulSet
+    - group: ""
+      kind: Service
+    - group: ""
+      kind: ConfigMap
+    - group: batch
+      kind: Job

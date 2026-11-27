@@ -1,0 +1,18 @@
+# DSO202 Assignment 4 GitOps repository
+# Keep local credentials, sealing keys, generated output, and tool state out of Git.
+
+secrets-plain/
+*.env
+*.key
+*.pem
+*.backup.yaml
+sealed-secrets-key.yaml
+etcd-snapshot.db
+
+.DS_Store
+.idea/
+.vscode/
+
+docs/generated/
+*.tmp
+*.log

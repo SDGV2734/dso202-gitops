@@ -1,0 +1,35 @@
+# =====================================================================
+# File: bootstrap/root/root-app.yaml
+# Assignment: DSO202 Assignment 4
+# Descriptor: Unit IV 4.3.1 - App-of-Apps bootstrap
+# Purpose: Create the only manually applied Application; it manages argocd/
+# Apply with: kubectl apply -f bootstrap/root
+# =====================================================================
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: platform
+  source:
+    repoURL: https://github.com/SDGV2734/dso202-gitops.git
+    targetRevision: main
+    path: argocd
+    directory:
+      recurse: true
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m

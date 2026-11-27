@@ -1,0 +1,29 @@
+# =====================================================================
+# File: bootstrap/root/platform-project.yaml
+# Assignment: DSO202 Assignment 4
+# Descriptor: Unit IV 4.4.1 - platform AppProject boundaries
+# Purpose: Define the administrative project for platform resources
+# Apply with: kubectl apply -f bootstrap/root
+# =====================================================================
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: platform
+  namespace: argocd
+spec:
+  description: Platform layer for Argo CD and environment infrastructure
+  sourceRepos:
+    - https://github.com/SDGV2734/dso202-gitops.git
+    - https://bitnami.github.io/sealed-secrets
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: argocd
+    - server: https://kubernetes.default.svc
+      namespace: sealed-secrets
+    - server: https://kubernetes.default.svc
+      namespace: dso202-dev
+    - server: https://kubernetes.default.svc
+      namespace: dso202-staging
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"

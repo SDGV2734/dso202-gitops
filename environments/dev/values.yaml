@@ -1,0 +1,35 @@
+# =====================================================================
+# File: environments/dev/values.yaml
+# Assignment: DSO202 Assignment 4
+# Descriptor: Unit IV 4.3.2 - Automated development delivery
+# Purpose: Development values for the GitOps-managed Task Tracker
+# =====================================================================
+
+images:
+  database:
+    repository: docker.io/sdgv2734/dso202-db
+    tag: "1.0"
+  backend:
+    repository: docker.io/sdgv2734/dso202-backend
+    tag: "1.0"
+  frontend:
+    repository: docker.io/sdgv2734/dso202-frontend
+    tag: "1.0"
+
+config:
+  backendUrl: ""
+
+credentials:
+  existingSecret: tasktracker-credentials
+
+backend:
+  replicas: 1
+
+frontend:
+  replicas: 1
+  service:
+    type: NodePort
+    nodePort: 30080
+
+ingress:
+  enabled: false

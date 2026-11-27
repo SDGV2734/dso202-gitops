@@ -1,0 +1,34 @@
+# =====================================================================
+# File: bootstrap/argocd/argocd-cm-patch.yaml
+# Assignment: DSO202 Assignment 4
+# Descriptor: Unit IV 4.2 and 4.4.2 - configuration and local accounts
+# Purpose: Configure Git polling, reviewer login, and Application health
+# =====================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-cm
+data:
+  # Poll Git every 60 seconds with up to 10 seconds of jitter. The local
+  # kind cluster cannot receive GitHub webhooks, so polling is required.
+  timeout.reconciliation: 60s
+  timeout.reconciliation.jitter: 10s
+
+  # Enable the second account used by the Argo CD RBAC task.
+  accounts.reviewer: login
+
+  # Restore health propagation for child Application resources so the root
+  # Application can report the health of its managed Applications.
+  resource.customizations.health.argoproj.io_Application: |
+    hs = {}
+    hs.status = "Progressing"
+    hs.message = ""
+    if obj.status ~= nil then
+      if obj.status.health ~= nil then
+        hs.status = obj.status.health.status
+        if obj.status.health.message ~= nil then
+          hs.message = obj.status.health.message
+        end
+      end
+    end
+    return hs

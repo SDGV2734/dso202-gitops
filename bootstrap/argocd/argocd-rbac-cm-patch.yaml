@@ -1,0 +1,18 @@
+# =====================================================================
+# File: bootstrap/argocd/argocd-rbac-cm-patch.yaml
+# Assignment: DSO202 Assignment 4
+# Descriptor: Unit IV 4.4.2 - Argo CD user access control
+# Purpose: Grant the reviewer account read access to the workload project
+# =====================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-rbac-cm
+data:
+  # No permissions are granted by default to non-admin users.
+  policy.default: ""
+  policy.csv: |
+    p, reviewer, applications, get, dso202/*, allow
+    p, reviewer, projects, get, dso202, allow
+    # Enabled later through a Git commit in Task 6:
+    # p, reviewer, logs, get, dso202/*, allow

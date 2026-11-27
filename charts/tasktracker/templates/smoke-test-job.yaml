@@ -1,0 +1,55 @@
+# =====================================================================
+# File: charts/tasktracker/templates/smoke-test-job.yaml
+# Assignment: DSO202 Assignment 4
+# Descriptor: Unit IV 4.3.2 - sync waves and hooks; 4.3.3 - health checks
+# Purpose: Verify the backend Service and database after every Argo CD sync
+# =====================================================================
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}-smoke-test
+  labels:
+    {{- include "task-tracker.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 120
+  template:
+    metadata:
+      labels:
+        {{- include "task-tracker.selectorLabels" (dict "root" . "tier" "smoke-test") | nindent 8 }}
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+      containers:
+        - name: smoke-test
+          image: busybox:1.37
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 50m
+              memory: 32Mi
+          command:
+            - /bin/sh
+            - -c
+            - |
+              for attempt in 1 2 3 4 5 6 7 8 9 10; do
+                if wget -q -T 3 -O - http://{{ include "task-tracker.backendServiceName" . }}:{{ .Values.backend.service.port }}/api/tasks; then
+                  exit 0
+                fi
+                echo "attempt ${attempt} failed"
+                sleep 3
+              done
+              exit 1
