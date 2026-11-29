@@ -1,0 +1,35 @@
+# =====================================================================
+# File: argocd/applications/tasktracker-staging.yaml
+# Assignment: DSO202 Assignment 4
+# Descriptor: Unit IV 4.3.2 and 4.3.3 - manual workload promotion
+# Purpose: Deploy the tagged Task Tracker release to staging manually
+# =====================================================================
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: tasktracker-staging
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: dso202
+  source:
+    repoURL: https://github.com/SDGV2734/dso202-gitops.git
+    targetRevision: v1.0.0
+    path: charts/tasktracker
+    helm:
+      releaseName: tasktracker
+      valueFiles:
+        - ../../environments/staging/values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: dso202-staging
+  syncPolicy:
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m
