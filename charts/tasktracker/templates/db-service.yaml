@@ -5,6 +5,10 @@ metadata:
   labels:
     {{- include "task-tracker.labels" . | nindent 4 }}
     tier: database
+  annotations:
+    # The backend resolves the database through this Service, so it must
+    # exist before the backend sync wave starts.
+    argocd.argoproj.io/sync-wave: "-3"
 spec:
   clusterIP: None
   selector:
