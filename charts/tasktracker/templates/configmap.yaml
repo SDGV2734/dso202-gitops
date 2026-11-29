@@ -4,6 +4,10 @@ metadata:
   name: {{ include "task-tracker.configMapName" . }}
   labels:
     {{- include "task-tracker.labels" . | nindent 4 }}
+  annotations:
+    # The database and backend read this ConfigMap during container setup,
+    # so it must exist before the database sync wave begins.
+    argocd.argoproj.io/sync-wave: "-3"
 data:
   DB_HOST: {{ include "task-tracker.databaseServiceName" . | quote }}
   DB_PORT: {{ .Values.config.databasePort | quote }}
